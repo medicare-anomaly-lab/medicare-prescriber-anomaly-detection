@@ -502,3 +502,16 @@ Same settings and seed, 13 features instead of 14 (fit in `03_model`, scores sav
 - **Result: only 6 prescribers in the tuning set** (2019-2021). 22 in test, 44 matched to pre-2019 exclusions (dropped as likely false matches or otherwise unusual), 0 overlaps.
 - Tuning AUCs: Isolation Forest 0.363, no-antibiotics 0.383, LOF 0.436. **Meaningless with 6 cases** (an AUC from 6 cases swings by ±0.25 by chance). Option B doesn't work for NC: not enough exclusions in the 2019-2021 window.
 - Open question: why 44 prescribers matched to exclusions from before 2019 still show 2+ years of Part D prescribing in 2019-2021. Could be false name matches, or prescribers who were excluded but whose prescriptions still appear. Not investigated.
+
+### Option C: one pre-specified improved model ("Isolation Forest v2"), tested once
+**Written down before building or testing it.** Since the tuning set was too small (6), we are not comparing many variants. We pick one version for reasons decided in advance, test it once on the 22 test-set exclusions, and report both the original (v1) and v2 whatever the result.
+
+**v2 changes (and why, decided before seeing v2 results):**
+1. **Only count "too high."** Every feature's z-score is floored at 0 before modeling. Being unusually *low* (fewer opioids, lower cost, a drop in volume or opioid use) isn't a fraud signal, but Isolation Forest treats low and high outliers the same, which adds noise.
+2. **Drop antibiotic rate.** Flagged as questionable during feature design (care quality, not fraud), drove about a third of v1 flags (mostly Family Practice, likely urgent care), and the no-antibiotics check showed it adds no validation signal (0.633 vs 0.628).
+3. **Add "other drug" share** (`Othr_Tot_Clms` / `Tot_Clms`, same hidden-count handling and patient-mix adjustment as the other features). CMS's "other" category is drugs that aren't classified as brand or generic, which can include compounded drugs, a known Part D fraud concern. Hidden values: shown = keep; hidden = total − generic − brand (exact when brand is known, since brand + generic + other = total).
+4. **Everything else identical to v1:** same features otherwise, 500 trees, max_samples 256, random_state 42, top 1% flagged.
+
+**Expectation (stated in advance):** v2 AUC on the test set higher than v1 (0.633), mainly from removing "unusually low" noise. With 22 cases, a difference under about 0.1 can't be distinguished from chance.
+
+**v1 stays reproducible:** v1 uses an explicit list of its 14 features, so adding `z_other_share` to the feature file doesn't change v1.
