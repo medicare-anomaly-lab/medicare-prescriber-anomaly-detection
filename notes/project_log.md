@@ -515,3 +515,10 @@ Same settings and seed, 13 features instead of 14 (fit in `03_model`, scores sav
 **Expectation (stated in advance):** v2 AUC on the test set higher than v1 (0.633), mainly from removing "unusually low" noise. With 22 cases, a difference under about 0.1 can't be distinguished from chance.
 
 **v1 stays reproducible:** v1 uses an explicit list of its 14 features, so adding `z_other_share` to the feature file doesn't change v1.
+
+**v2 built (before testing):**
+- `z_other_share` at the ±10 cap: 0.14%. v1 reran unchanged (315 flagged, same specialties), confirming v1 is unaffected by the new column.
+- 315 flagged; **135 flagged by both v1 and v2 (43%)**.
+- **Family Practice in the top 1%: 120 (v1) → 15 (v2).** Dropping antibiotics and ignoring "too low" removed most likely urgent-care flags.
+- v2 flagged by specialty: Emergency Medicine 50, **Physician Assistant 38** (barely flagged in v1), Internal Medicine 26, Hospitalist 18, OB/GYN 18, Dentist 16, Family Practice 15, Cardiology 13, Psychiatry 11, Infectious Disease 9.
+- v2 #1 reason: long-acting share 73, opioid rate 49, Rx per patient 34, days per Rx 32, opioid days per Rx 30, antipsychotics 24, opioid trend 20, patients on opioids 18, brand share 11, other drug share 11, cost per Rx 7, total cost 3, volume 3. **Opioid-driven: about 60% (190 of 315)**, up from 46% in v1.
