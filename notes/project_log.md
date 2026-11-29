@@ -485,3 +485,14 @@ Each filled column gets a yes/no `_hidden` column. Planned: don't feed these int
 - The one patient-abuse case ranks near the bottom (5th percentile), as expected: abuse doesn't show in prescribing data.
 - LOF shows no signal for fraud/drug convictions (0.51).
 - Caveat: 12 and 9 cases are small; treat as supporting evidence, not proof.
+
+### Robustness check: Isolation Forest without antibiotic rate
+Same settings and seed, 13 features instead of 14 (fit in `03_model`, scores saved to `prescriber_scores_noabx.parquet`).
+
+| Model | AUC (all 22) | p | AUC (fraud/drug 12) | Excluded in top 10% | Lift top 10% |
+|---|---|---|---|---|---|
+| With antibiotics | 0.633 | 0.015 | 0.673 | 5 | 2.27 |
+| Without antibiotics | 0.628 | 0.019 | 0.670 | 5 | 2.27 |
+
+- **Practically identical.** Antibiotic rate neither helps nor hurts finding later exclusions. The result doesn't depend on that feature.
+- Since antibiotics drove about a third of the flags (mostly Family Practice, likely urgent care) without adding any validation signal, those flags are probably "different kind of practice" rather than useful leads.
