@@ -469,3 +469,19 @@ Each filled column gets a yes/no `_hidden` column. Planned: don't feed these int
 - **No exclusions in the top 1%.** The signal shows up in the top 5 to 25%, not in the extreme tail. Prescribers in the top 10% were about 2.3x as likely to be excluded later.
 - **How to say it honestly:** "The model ranked prescribers who were later excluded significantly higher than chance (AUC 0.63, p = 0.015), but with only 22 exclusions the estimate is uncertain, and it did not concentrate them in the top 1%." Don't claim it "finds fraudsters."
 - Why the top 1% has no hits (possible reasons): (1) the most extreme prescribers may be legitimately different (nursing home, hospice, urgent care, pain clinics registered under other specialties); (2) many exclusions are for things that don't show in prescribing (license issues, patient abuse); (3) 22 is too few to expect hits in a group of 315 (random expectation is 0.2).
+
+### Split by exclusion type (exploratory, small groups)
+| Group | Method | n | Avg percentile | AUC | p |
+|---|---|---|---|---|---|
+| Fraud / drug convictions (1128a1, a3, a4) | Isolation Forest | 12 | 67.3 | **0.673** | **0.019** |
+| Fraud / drug convictions | LOF | 12 | 51.3 | 0.513 | 0.439 |
+| License revoked/suspended (1128b4) | Isolation Forest | 9 | 64.4 | 0.644 | 0.067 |
+| License revoked/suspended | LOF | 9 | 63.8 | 0.639 | 0.075 |
+| Patient abuse (1128a2) | Isolation Forest | 1 | 4.8 | n/a | n/a |
+| Patient abuse | LOF | 1 | 9.0 | n/a | n/a |
+
+- **Isolation Forest does best on fraud and drug convictions (AUC 0.67, p = 0.019)**, the exclusions prescribing data should plausibly reveal. Higher than its overall AUC (0.63).
+- License actions: similar direction (0.64) but not significant with 9 cases. Licenses get pulled for many reasons, some prescribing-related.
+- The one patient-abuse case ranks near the bottom (5th percentile), as expected: abuse doesn't show in prescribing data.
+- LOF shows no signal for fraud/drug convictions (0.51).
+- Caveat: 12 and 9 cases are small; treat as supporting evidence, not proof.
