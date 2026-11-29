@@ -393,3 +393,6 @@ Each filled column gets a yes/no `_hidden` column. Planned: don't feed these int
   - Why antipsychotics went up after the fix: the old version capped 12% of rows at 10, which squashed real differences and hid the leftover link with age. With proper scaling, the leftover shows.
   - Still a big improvement from −0.378. Likely cause: within specialties (especially psychiatry), practices with younger Medicare patients (many on Medicare through disability) prescribe more antipsychotics, and a linear Huber fit on mostly-zero data doesn't fully capture it.
   - Plan: note as a limitation, and use SHAP after modeling to see whether antipsychotic share drives many flags. If it does, look at whether flagged prescribers just have younger patients.
+- **Scaling fix confirmed** (saved prescriber table, 31,410 prescribers): share at the ±10 cap is now under 0.5% for every feature (antipsychotic share 0.48%, opioid rate 0.18%, opioid days 0.15%, opioid patient share 0.12%, opioid trend 0.11%, long-acting share 0.10%, antibiotic rate 0.10%, all others ≤0.04%). Before the fix, up to 12.4% of rows were capped. (Note: before = per prescriber-year rows, after = per prescriber averages, so not a perfectly like-for-like comparison, but the drop is clear.)
+
+## Step 3: Model (notebook `03_model`)
