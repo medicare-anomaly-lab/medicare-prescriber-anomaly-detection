@@ -396,3 +396,8 @@ Each filled column gets a yes/no `_hidden` column. Planned: don't feed these int
 - **Scaling fix confirmed** (saved prescriber table, 31,410 prescribers): share at the ±10 cap is now under 0.5% for every feature (antipsychotic share 0.48%, opioid rate 0.18%, opioid days 0.15%, opioid patient share 0.12%, opioid trend 0.11%, long-acting share 0.10%, antibiotic rate 0.10%, all others ≤0.04%). Before the fix, up to 12.4% of rows were capped. (Note: before = per prescriber-year rows, after = per prescriber averages, so not a perfectly like-for-like comparison, but the drop is clear.)
 
 ## Step 3: Model (notebook `03_model`)
+### Isolation Forest (first run)
+- Settings: 500 trees, max_samples 256, random_state 42, on the 14 model features. anomaly_score = −score_samples (higher = more unusual). Flagged = top 1% = **315 prescribers**.
+- **Flagged by specialty (count):** Family Practice 120, Emergency Medicine 36, Internal Medicine 23, OB/GYN 15, Ophthalmology 14, Dermatology 10, Pharmacist 9, Cardiology 9, Gastroenterology 7, Urology 6.
+  - Family Practice is 38% of flags but about 10% of prescribers (3,268 of 31,410). Possible reason: some "family practice" prescribers may actually run pain clinics, making the peer group mixed (like NPs). Checking flag rate by specialty next.
+- **Top of the list:** mostly opioid-driven. Cardiologists and endocrinologists with opioid rate at the +10 cap (normally near-zero opioid specialties; one cardiologist averages ~27,500 claims/year), ER doctors with high long-acting share and antipsychotics (unusual for the ER), and one internal medicine prescriber flagged for a large opioid *drop* vs peers (opioid trend −8.1), which could reflect cutting back after scrutiny. Worth checking at validation.
