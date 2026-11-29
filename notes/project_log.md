@@ -552,3 +552,4 @@ Same settings and seed, 13 features instead of 14 (fit in `03_model`, scores sav
   - First manual test run (Nov 29, 2026): **both tasks succeeded**. validate 6m 34s, export 34s, 7m 9s total.
   - Gotcha: clicking "Run now" more than once queues extra runs ("maximum concurrent runs of 1"). Cancel the extras; one-at-a-time is a good safety default.
   - `02_features` and `03_model` are not in the monthly job; they only need rerunning when CMS releases a new Part D year.
+- **Schedule set:** the "Monthly refresh" job runs automatically on the **25th of every month at 8:00 AM Eastern** (America/New_York). Chosen because OIG updates the exclusion list monthly and recent exclusion dates cluster around the 19th to 20th, so the 25th gives time for the new file to post.
