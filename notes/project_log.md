@@ -450,3 +450,22 @@ Each filled column gets a yes/no `_hidden` column. Planned: don't feed these int
   - Highest-ranked matches: two PAs (98th, 97th pct) flagged for long-acting opioids and opioid rate, a pathologist (95th) with high opioid rate (unusual specialty for opioids), a dentist (94th) with high volume and cost.
   - **Bug found:** "removed (excluded before 2022): 112" is too high. The removal step matched pre-2022 exclusions by name even when names weren't unique (common names like "SMITH|JOHN|NC"), so it likely removed innocent prescribers. Fixing to use the same rules as matching (NPI, or name unique on both sides), then rerunning.
   - Small sample (22) limits power; report counts with every lift number.
+- **Removal bug fixed:** pre-2022 exclusions now removed only by NPI or unique name. Removed dropped from 112 to **50**, so 62 innocent prescribers with common names are back in. Final validation set: **31,360 prescribers, 22 excluded from 2022 on** (baseline rate 0.070%). The 22 matches didn't change.
+
+### Headline result
+| Method | Top % | Prescribers | Excluded | Lift | Share of all 22 excluded |
+|---|---|---|---|---|---|
+| Isolation Forest | 1 | 315 | 0 | 0.00 | 0% |
+| Isolation Forest | 5 | 1,568 | 2 | 1.82 | 9.1% |
+| Isolation Forest | **10** | 3,139 | **5** | **2.27** | 22.7% |
+| Isolation Forest | 25 | 7,837 | 10 | 1.82 | 45.5% |
+| LOF | 1 | 314 | 0 | 0.00 | 0% |
+| LOF | 5 | 1,564 | 1 | 0.91 | 4.5% |
+| LOF | 10 | 3,134 | 3 | 1.36 | 13.6% |
+| LOF | 25 | 7,836 | 7 | 1.27 | 31.8% |
+
+- **Isolation Forest: AUC = 0.633, p = 0.015** (one-sided Mann-Whitney). A modest but statistically significant signal: excluded prescribers are ranked higher than chance.
+- **LOF: AUC = 0.545, p = 0.232.** Not significant. Isolation Forest is the better method here.
+- **No exclusions in the top 1%.** The signal shows up in the top 5 to 25%, not in the extreme tail. Prescribers in the top 10% were about 2.3x as likely to be excluded later.
+- **How to say it honestly:** "The model ranked prescribers who were later excluded significantly higher than chance (AUC 0.63, p = 0.015), but with only 22 exclusions the estimate is uncertain, and it did not concentrate them in the top 1%." Don't claim it "finds fraudsters."
+- Why the top 1% has no hits (possible reasons): (1) the most extreme prescribers may be legitimately different (nursing home, hospice, urgent care, pain clinics registered under other specialties); (2) many exclusions are for things that don't show in prescribing (license issues, patient abuse); (3) 22 is too few to expect hits in a group of 315 (random expectation is 0.2).
