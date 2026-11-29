@@ -411,3 +411,30 @@ Each filled column gets a yes/no `_hidden` column. Planned: don't feed these int
 - **#1 reason per flag:** antibiotic rate 101 (32%), opioid rate 75, opioid trend 25, antipsychotics 20, long-acting share 19, opioid days 17, Rx per patient 16, days per Rx 16, brand share 10, patients on opioids 8, cost per Rx 3, volume growth 3, total cost 2. **Opioid-driven: 46% of flags.**
   - Not just an opioid detector. But **antibiotic rate is the single biggest driver**, even though it's the feature we nearly dropped (more of a care-quality issue than fraud). To check: which specialties the antibiotic flags come from (Family Practice?), SHAP importance, and whether antibiotic-driven flags actually match OIG exclusions. Robustness check: rerun without antibiotic rate and compare lift.
 - **Second method, Local Outlier Factor (50 neighbors):** rank agreement with Isolation Forest (Spearman) 0.56; **81 of 315 (26%) flagged by both.** Moderate agreement, expected since the methods define "unusual" differently (global isolation vs local density). The 81 consensus prescribers are the strongest cases. Validation will compare lift for both methods.
+- **Antibiotic-driven flags come almost entirely from Family Practice: 87 of 101** (then Internal Medicine 4, Ophthalmology 2, Pharmacist 2, Nephrology 2, others 1 each). That's 87 of Family Practice's 120 flags (73%), which explains why Family Practice is over-flagged.
+  - Likely cause: a mixed peer group. Some prescribers registered as Family Practice probably work in **urgent care**, where antibiotics are a much bigger share of prescribing than in regular primary care. Same problem as pain clinics or NPs: the specialty label hides different kinds of practice.
+  - Validation will show whether these antibiotic-driven Family Practice flags match OIG exclusions. If not, rerun without antibiotic rate (robustness check already planned).
+- **SHAP (TreeExplainer on the Isolation Forest), mean |SHAP|:**
+
+| Feature | All prescribers (sample of 3,000) | Flagged only (315) |
+|---|---|---|
+| Antibiotic rate | 0.206 | **0.830** |
+| Opioid rate | 0.180 | 0.672 |
+| Days per Rx | 0.159 | 0.662 |
+| Opioid days per Rx | 0.164 | 0.650 |
+| Rx per patient | 0.166 | 0.624 |
+| Patients on opioids | 0.199 | 0.623 |
+| Total cost | 0.162 | 0.558 |
+| Cost per Rx | 0.172 | 0.554 |
+| Long-acting share | **0.255** | 0.493 |
+| Volume | 0.172 | 0.445 |
+| Antipsychotics 65+ | 0.253 | 0.383 |
+| Opioid trend | 0.169 | 0.361 |
+| Brand share | 0.161 | 0.316 |
+| Volume growth | 0.211 | 0.198 |
+
+  - **The model uses all 14 features**, no single one dominates. Expected for Isolation Forest, which splits on random features.
+  - **For the flags, antibiotic rate matters most (0.83)**, then a cluster of opioid and prescribing-volume features (0.55 to 0.67). Matches the "#1 reason" count.
+  - Long-acting share and antipsychotics matter most across *all* prescribers but less for the flags: they make many prescribers a little unusual, rather than a few extremely unusual.
+  - **Volume and total cost both matter (0.45, 0.56)**, so they aren't simply redundant from the model's point of view. Volume growth matters least.
+- Saved scores to `/Volumes/workspace/default/raw/prescriber_scores.parquet` (31,410 prescribers).
