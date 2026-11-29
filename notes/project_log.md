@@ -438,3 +438,9 @@ Each filled column gets a yes/no `_hidden` column. Planned: don't feed these int
   - Long-acting share and antipsychotics matter most across *all* prescribers but less for the flags: they make many prescribers a little unusual, rather than a few extremely unusual.
   - **Volume and total cost both matter (0.45, 0.56)**, so they aren't simply redundant from the model's point of view. Volume growth matters least.
 - Saved scores to `/Volumes/workspace/default/raw/prescriber_scores.parquet` (31,410 prescribers).
+
+## Step 4: Validate against OIG exclusions (notebook `04_validate`)
+- Downloaded the LEIE (`UPDATED.csv`, Nov 2026): **84,224 exclusions** nationally. Includes businesses (pharmacies, home health agencies, DME companies) as well as individuals.
+- **Only 11% of records have an NPI** (8% in NC). Missing NPIs show as "0". So matching by NPI alone would miss most exclusions; **name + state matching is essential**, not just a backup.
+- **NC: 1,848 exclusions total, 243 since 2022** (our test window). By year: 2017: 70, 2018: 105, 2019: 24, 2020: 44, 2021: 59, 2022: 41, 2023: 79, 2024: 32, 2025: 49, 2026: 42.
+- **Expect few matches.** Many of the 243 will be nurses, aides, or businesses, not Part D prescribers. A small number of matched exclusions limits statistical power, so report counts alongside lift and be cautious about strong claims.
