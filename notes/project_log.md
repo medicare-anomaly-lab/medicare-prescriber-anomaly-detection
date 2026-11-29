@@ -522,3 +522,19 @@ Same settings and seed, 13 features instead of 14 (fit in `03_model`, scores sav
 - **Family Practice in the top 1%: 120 (v1) → 15 (v2).** Dropping antibiotics and ignoring "too low" removed most likely urgent-care flags.
 - v2 flagged by specialty: Emergency Medicine 50, **Physician Assistant 38** (barely flagged in v1), Internal Medicine 26, Hospitalist 18, OB/GYN 18, Dentist 16, Family Practice 15, Cardiology 13, Psychiatry 11, Infectious Disease 9.
 - v2 #1 reason: long-acting share 73, opioid rate 49, Rx per patient 34, days per Rx 32, opioid days per Rx 30, antipsychotics 24, opioid trend 20, patients on opioids 18, brand share 11, other drug share 11, cost per Rx 7, total cost 3, volume 3. **Opioid-driven: about 60% (190 of 315)**, up from 46% in v1.
+
+**v2 final test (run once, as pre-specified):**
+| | v1 (original) | v2 (pre-specified) |
+|---|---|---|
+| AUC (all 22) | **0.633** | 0.558 |
+| p | **0.015** | 0.172 |
+| AUC (fraud/drug 12) | **0.673** | 0.521 |
+| Excluded in top 1% | 0 | 0 |
+| Excluded in top 5% | 2 | **3** |
+| Excluded in top 10% | 5 | **6** |
+| Excluded in top 25% | **10** | 6 |
+
+- **v2 did worse overall. Our prediction was wrong.** v2 slightly sharpens the very top (3 in top 5%, 6 in top 10%) but loses the middle (only 6 in top 25% vs 10), so overall AUC drops and is no longer significant.
+- **Why, from the ranks:** several excluded prescribers ranked high in v1 only because of *low* values, and fell sharply in v2 once "too low" was ignored: a family practice prescriber flagged in v1 for a large volume drop (89th → 41st pct), an internal medicine prescriber with a felony controlled-substance conviction (86th → 23rd), a nurse practitioner (70th → 1st), another internal medicine prescriber (62nd → 17th).
+- **Lesson: "unusually low" isn't just noise.** A sudden drop in prescribing (volume or opioids) can be a warning sign, e.g. a prescriber cutting back once an investigation, arrest, or license action begins. Our assumption that only "too high" matters was wrong for this data.
+- **Decision: v1 stays the final model.** v2 is reported as a pre-specified alternative that didn't improve results. No further variants are tested on these 22 (that would be tuning on the test set). Further improvement needs more exclusions (national data).
