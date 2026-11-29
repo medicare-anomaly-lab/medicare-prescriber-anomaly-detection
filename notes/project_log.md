@@ -496,3 +496,9 @@ Same settings and seed, 13 features instead of 14 (fit in `03_model`, scores sav
 
 - **Practically identical.** Antibiotic rate neither helps nor hurts finding later exclusions. The result doesn't depend on that feature.
 - Since antibiotics drove about a third of the flags (mostly Family Practice, likely urgent care) without adding any validation signal, those flags are probably "different kind of practice" rather than useful leads.
+
+### Attempt: tuning set from 2019-2021 exclusions (Option B)
+- Plan: tune model ideas on prescribers excluded 2019-2021, keep the 2022+ exclusions as an untouched final test. Labels built in `04_validate`; only tuning labels saved for `03_model` (`labels_dev.parquet`), so the model notebook can't see test labels.
+- **Result: only 6 prescribers in the tuning set** (2019-2021). 22 in test, 44 matched to pre-2019 exclusions (dropped as likely false matches or otherwise unusual), 0 overlaps.
+- Tuning AUCs: Isolation Forest 0.363, no-antibiotics 0.383, LOF 0.436. **Meaningless with 6 cases** (an AUC from 6 cases swings by ±0.25 by chance). Option B doesn't work for NC: not enough exclusions in the 2019-2021 window.
+- Open question: why 44 prescribers matched to exclusions from before 2019 still show 2+ years of Part D prescribing in 2019-2021. Could be false name matches, or prescribers who were excluded but whose prescriptions still appear. Not investigated.
