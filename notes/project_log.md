@@ -548,3 +548,7 @@ Same settings and seed, 13 features instead of 14 (fit in `03_model`, scores sav
 - **Sheet tabs written:** `model_results` (16 rows: AUC, p, lift at top 1/5/10/25% for Isolation Forest and LOF, all exclusions and fraud/drug convictions), `prescribers` (3,156: top 10% + every later-excluded prescriber, anonymous IDs), `specialty` (51), `area` (2), `reasons` (13), `shap` (14), `run_log` (1, grows by one row per monthly run), `about` (last updated + privacy note).
 - **Privacy in the export:** no names, NPIs, cities, or ZIP codes. Specialty uses the pooled peer group (small specialties = "Other"), location is metro vs non-metro only. Anonymous IDs are assigned in shuffled order so they reveal nothing.
 - Supporting saves added: SHAP importance (`03_model`) and validation results (`04_validate`) to the raw volume.
+- **Databricks Job "Monthly refresh" created and tested.** Two tasks on serverless compute: `validate` (`04_validate`: downloads newest LEIE, rematches, saves validation results) → `export` (`05_export`: rebuilds and writes the Google Sheet tabs). `export` depends on `validate` with "All succeeded", so a failed validation never overwrites the sheet.
+  - First manual test run (Nov 29, 2026): **both tasks succeeded**. validate 6m 34s, export 34s, 7m 9s total.
+  - Gotcha: clicking "Run now" more than once queues extra runs ("maximum concurrent runs of 1"). Cancel the extras; one-at-a-time is a good safety default.
+  - `02_features` and `03_model` are not in the monthly job; they only need rerunning when CMS releases a new Part D year.
