@@ -553,3 +553,17 @@ Same settings and seed, 13 features instead of 14 (fit in `03_model`, scores sav
   - Gotcha: clicking "Run now" more than once queues extra runs ("maximum concurrent runs of 1"). Cancel the extras; one-at-a-time is a good safety default.
   - `02_features` and `03_model` are not in the monthly job; they only need rerunning when CMS releases a new Part D year.
 - **Schedule set:** the "Monthly refresh" job runs automatically on the **25th of every month at 8:00 AM Eastern** (America/New_York). Chosen because OIG updates the exclusion list monthly and recent exclusion dates cluster around the 19th to 20th, so the 25th gives time for the new file to post.
+
+## Step 6: Tableau dashboard
+- **Live link:** https://public.tableau.com/app/profile/michelle.messer2966/viz/MedicarePartDPrescriberAnomalyDetection/Results
+- **Tool: Tableau Public (Desktop Public Edition)**, built in Michelle's account. Tableau Desktop Free Edition was tried first but can't publish to the web, so we switched.
+- **Data connection:** Google Drive connector to the Google Sheet the monthly job writes. To keep it auto-refreshing, the Google account is saved under Tableau Public settings > Connector Credentials, and the workbook is saved with "Keep my data in sync" checked (Tableau Public refreshes synced Google Sheets about once a day).
+- **Three pages (tabs):**
+  - **Results:** AUC (0.633) and p-value (0.015) tiles, plus lift at top 1/5/10/25% with a "Random = 1" line. Top 10% bar highlighted (2.27x).
+  - **Why flagged:** flag rate by specialty (top 15, only specialties with 50+ prescribers so tiny groups don't jump around by chance), #1 reason each flagged prescriber was flagged (antibiotics 101, opioids 75 of 315), and metro vs non-metro flag rate (0.99% vs 1.09%, so the rural adjustment worked).
+  - **Explore:** where the 22 later-excluded prescribers ranked (dots colored by exclusion type, line at the top 10% cutoff), plus a table of the top 10% + all excluded prescribers with anonymous IDs and a specialty dropdown. Note on the page: unusual does not mean wrongdoing.
+- **Left off the dashboard on purpose:**
+  - **LOF.** It performed much worse (AUC 0.545, not significant). It stays in the writeup as a comparison.
+  - **SHAP.** It ranks features in nearly the same order as the "main reason" chart, so showing both would repeat the same point. SHAP goes in the writeup instead.
+- **Design:** Arial font (Tableau's own fonts rendered as a serif font on the web), dark teal title bars, white chart cards on a light gray background, colors matching the presentation deck (teal #1A7F8E, dark teal #0F4C5C, orange #E76F51 for the main result).
+- **Finding while building (limitation for the writeup):** Nurse Practitioners (5,417) and Physician Assistants (5,104) have **0 flagged** in the top 1%, even though 6 of the 22 excluded prescribers are NPs or PAs. Likely reason, not yet tested: NP and PA are not real specialties (they work across family care, psych, dermatology, and more), so their peer groups are very mixed, the robust z-scores get a wide spread, and almost no one looks unusual within the group. This matters because OIG found about a third of opioid outlier prescribers were NPs/PAs (OEI-02-20-00320).

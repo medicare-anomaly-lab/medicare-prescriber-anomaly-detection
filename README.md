@@ -2,6 +2,8 @@
 
 Unsupervised anomaly detection on Medicare Part D prescribing data, checked against real-world outcomes: were the prescribers our model ranked as unusual later excluded from Medicare by the HHS Office of Inspector General (OIG)?
 
+**Live dashboard (Tableau Public):** https://public.tableau.com/app/profile/michelle.messer2966/viz/MedicarePartDPrescriberAnomalyDetection/Results
+
 Class project for Dr. Brown, UNC Wilmington. Built in Databricks (Python, pandas, Spark, scikit-learn) with a Tableau dashboard. A scheduled Databricks Job refreshes the results monthly with the newest OIG exclusion list and writes dashboard tables to Google Sheets, which Tableau Public reads.
 
 ## Approach
@@ -51,5 +53,5 @@ Being statistically unusual is not evidence of wrongdoing. Some prescribers look
 - [x] Model
 - [x] Validation
 - [x] Automated monthly pipeline (Databricks Job, 25th of each month: download newest OIG exclusions, revalidate, export to Google Sheets)
-- [ ] Tableau dashboard
+- [x] Tableau dashboard ([live on Tableau Public](https://public.tableau.com/app/profile/michelle.messer2966/viz/MedicarePartDPrescriberAnomalyDetection/Results), refreshes from the Google Sheet)
 - [ ] Writeup
