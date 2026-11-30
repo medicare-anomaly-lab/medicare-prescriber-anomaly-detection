@@ -1,12 +1,14 @@
-# Big raw downloads stay out of the repo
-data/raw/*
-!data/raw/.gitkeep
-
-__pycache__/
-*.pyc
-.venv/
+# Secrets never go in this repo
 .env
 *.json.key
 service_account*.json
-.DS_Store
+google_key*.json
+
+# Python and notebooks
+__pycache__/
+*.pyc
+.venv/
 .ipynb_checkpoints/
+
+# OS
+.DS_Store
